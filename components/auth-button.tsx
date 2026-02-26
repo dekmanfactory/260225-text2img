@@ -1,15 +1,22 @@
+"use client";
+
 import Link from "next/link";
 import { Button } from "./ui/button";
-import { createClient } from "@/lib/supabase/server";
+import { useAuth } from "@/contexts/auth-context";
 import { LogoutButton } from "./logout-button";
 
-export async function AuthButton() {
-  const supabase = await createClient();
+export function AuthButton() {
+  const { user, isLoading } = useAuth();
 
-  // You can also use getUser() which will be slower.
-  const { data } = await supabase.auth.getClaims();
-
-  const user = data?.claims;
+  if (isLoading) {
+    return (
+      <div className="flex gap-2">
+        <Button size="sm" variant={"outline"} disabled>
+          Loading...
+        </Button>
+      </div>
+    );
+  }
 
   return user ? (
     <div className="flex items-center gap-4">
@@ -19,10 +26,10 @@ export async function AuthButton() {
   ) : (
     <div className="flex gap-2">
       <Button asChild size="sm" variant={"outline"}>
-        <Link href="/auth/login">Sign in</Link>
+        <Link href="/auth">Sign in</Link>
       </Button>
       <Button asChild size="sm" variant={"default"}>
-        <Link href="/auth/sign-up">Sign up</Link>
+        <Link href="/auth">Sign up</Link>
       </Button>
     </div>
   );
